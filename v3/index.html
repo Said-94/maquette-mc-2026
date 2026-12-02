@@ -8,7 +8,7 @@
   <!-- Démo : empêche Google d'indexer cette version. À RETIRER pour la mise en ligne finale sur motoscool.fr -->
   <meta name="robots" content="noindex, nofollow">
   <!-- Sécurité : seules les sources listées peuvent charger des scripts, styles, images ou être contactées -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self'; media-src 'self'; manifest-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; script-src 'self' 'sha256-c6iUx64DX/wCFAYr+4/XQn7y8yZiqtv+SdOvM0RE7E0=' 'sha256-HeKj54reT7/SaOV1FA0ztAmMBdA4gBYpfzMeyFd+l+8=' 'sha256-BMlp6q4EjvbjTTvsRkNUyLwIcyeQFRGfSvhyLbDkCyo=' 'sha256-6rTcpPM39n1Fdr6WqNRES8+b7qmv/q4xGajTwtDQibM=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' blob: data: https://data.geopf.fr https://api-adresse.data.gouv.fr https://*.workers.dev; worker-src 'self' blob:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self'; media-src 'self'; manifest-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; script-src 'sha256-c6iUx64DX/wCFAYr+4/XQn7y8yZiqtv+SdOvM0RE7E0=' 'sha256-HeKj54reT7/SaOV1FA0ztAmMBdA4gBYpfzMeyFd+l+8=' 'sha256-BMlp6q4EjvbjTTvsRkNUyLwIcyeQFRGfSvhyLbDkCyo=' 'sha256-AsG+kLcDKI77HeoDMwsJkMp4tETSI+KuURZuNtHWZS4=' 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' blob: data: https://data.geopf.fr https://api-adresse.data.gouv.fr https://*.workers.dev; worker-src 'self' blob:">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <script>/* Anti-clickjacking (GitHub Pages ne permet pas l'en-tête frame-ancestors) */ if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.location.href; } catch (e) {} }</script>
   <link rel="canonical" href="https://motoscool.fr/">
@@ -687,6 +687,23 @@
     #avis { padding: 120px 0; min-height: 78vh; display: flex; align-items: center; }
     #avis > .wrap { width: 100%; }
     .trust-cta { margin-top: 28px; }
+    /* Avis clients (bas de l'accueil) : avis Google réels collés dans WordPress + gros bouton « Laisser un avis » */
+    #avis-clients { padding: 100px 0 90px; background: var(--bg-0); }
+    .avis-note { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-weight: 700; font-size: 1.15rem; margin: 6px 0 26px; }
+    .avis-note .stars { color: #fbbc04; font-size: 1.5rem; letter-spacing: 2px; }
+    .avis-list { list-style: none; padding: 0; margin: 0 0 36px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .avis-card { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+    .avis-card .stars { color: #fbbc04; letter-spacing: 2px; font-size: 1.1rem; }
+    .avis-card blockquote { margin: 0; color: var(--text); line-height: 1.6; }
+    .avis-card .avis-by { color: var(--muted); font-size: .92rem; margin: auto 0 0; }
+    .avis-card .avis-by b { color: var(--text); }
+    .avis-cta { text-align: center; background: linear-gradient(135deg, rgba(230,48,39,.18), rgba(230,48,39,.04)); border: 1px solid var(--red-ui); border-radius: 22px; padding: 38px 22px; }
+    .avis-cta h3 { font-size: clamp(1.4rem, 3.4vw, 2rem); margin: 0 0 10px; }
+    .avis-cta p { color: var(--muted); max-width: 640px; margin: 0 auto 22px; }
+    .avis-cta .btn-avis { font-size: clamp(1.05rem, 2.6vw, 1.3rem); padding: 18px 34px; min-height: 60px; }
+    .avis-cta .btn-avis .stars { color: #fbbc04; margin-right: 8px; letter-spacing: 1px; }
+    .avis-cta .avis-read { display: inline-block; margin-top: 16px; color: var(--text); text-decoration: underline; }
+    @media (max-width: 560px) { .avis-cta .btn-avis { flex-direction: column; gap: 2px; width: 100%; } .avis-cta .btn-avis .stars { margin: 0; } }
 
     /* Listes du pied de page (zones et services) */
     .foot-links { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; padding-bottom: 26px; margin-bottom: 26px; border-bottom: 1px solid var(--line); }
@@ -1371,6 +1388,22 @@
     </dialog>
   </section>
 
+  <!-- AVIS CLIENTS : avis Google réels (WordPress → Réglages → Moto's Cool RDV) + appel à laisser un avis (SITE.googleReviewWriteUrl) -->
+  <section id="avis-clients" aria-labelledby="avis-clients-title" hidden>
+    <div class="wrap">
+      <span class="kicker rv">Avis clients</span>
+      <h2 class="rv" id="avis-clients-title">Ce que nos clients disent de nous.</h2>
+      <p class="avis-note rv" id="avis-note" hidden></p>
+      <ul class="avis-list" id="avis-list" hidden></ul>
+      <div class="avis-cta rv">
+        <h3>Vous êtes passé à l'atelier ?</h3>
+        <p>Votre avis compte : il aide d'autres motards à trouver un garage rapide et fiable. 30 secondes suffisent.</p>
+        <a class="btn btn-red btn-avis" id="avis-write" href="#" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span>Laisser un avis Google</a><br>
+        <a class="avis-read" id="avis-read" href="#" target="_blank" rel="noopener">Lire tous nos avis sur Google</a>
+      </div>
+    </div>
+  </section>
+
   <section class="has-fx" id="contact" aria-labelledby="contact-title">
     <div class="fx-atelier" aria-hidden="true"><video data-autoplay muted loop playsinline preload="none" data-poster="../assets/video/atelier-visite.webp" width="1600" height="900" data-sources='[{"src":"../assets/video/atelier-visite-m.mp4","type":"video/mp4","media":"(max-width: 760px)"},{"src":"../assets/video/atelier-visite.webm","type":"video/webm"},{"src":"../assets/video/atelier-visite.mp4","type":"video/mp4"}]'></video></div>
     <div class="fx fx-road" aria-hidden="true"><i></i></div>
@@ -1516,6 +1549,11 @@
     ],
     // Lien vers les avis Google du garage. Vide = bouton masqué.
     googleReviewsUrl: 'https://share.google/6iqXkrDpoP4qPNWKc',
+    // Lien « Écrire un avis » (fiche Google → Demander des avis). Vide : le lien des avis ci-dessus est utilisé.
+    googleReviewWriteUrl: '',
+    // Avis clients RÉELS (copiés depuis Google, jamais inventés) : { n: 'Prénom N.', s: 5, t: 'texte', d: 'il y a 2 mois' }
+    reviews: [],
+    reviewsRating: '', reviewsCount: '',
     // Réseaux sociaux (liens complets). Un lien vide n'est pas affiché.
     socials: [
       { name: 'TikTok', handle: '@motos.cool', url: 'https://www.tiktok.com/@motos.cool' }
@@ -1977,6 +2015,30 @@
         const li = document.createElement('li'); li.append(link(s.url, s.name)); foot.append(li);
       });
       if (box.children.length) $('#avis').hidden = false;
+      // Avis clients en bas de l'accueil : vrais avis + gros bouton « Laisser un avis Google »
+      const sec = $('#avis-clients');
+      const write = ok(SITE.googleReviewWriteUrl) ? SITE.googleReviewWriteUrl : (ok(SITE.googleReviewsUrl) ? SITE.googleReviewsUrl : '');
+      if (sec && write) {
+        $('#avis-write').href = write;
+        const rd = $('#avis-read');
+        if (ok(SITE.googleReviewsUrl) && SITE.googleReviewsUrl !== write) rd.href = SITE.googleReviewsUrl; else rd.remove();
+        const st = n => '★★★★★'.slice(0, Math.max(1, Math.min(5, Math.round(n)))) + '☆☆☆☆☆'.slice(0, 5 - Math.max(1, Math.min(5, Math.round(n))));
+        const list = $('#avis-list'), revs = (Array.isArray(SITE.reviews) ? SITE.reviews : []).filter(r => r && r.t && r.n).slice(0, 12);
+        revs.forEach(r => {
+          const li = document.createElement('li'); li.className = 'avis-card';
+          const s = document.createElement('span'); s.className = 'stars'; const n = +r.s || 5; s.textContent = st(n); s.setAttribute('role', 'img'); s.setAttribute('aria-label', n + ' étoiles sur 5');
+          const q = document.createElement('blockquote'); q.textContent = r.t;
+          const f = document.createElement('p'); f.className = 'avis-by'; const b = document.createElement('b'); b.textContent = r.n; f.append(b, r.d ? ' · ' + r.d : '', ' · avis Google');
+          li.append(s, q, f); list.append(li);
+        });
+        if (revs.length) list.hidden = false;
+        const rate = String(SITE.reviewsRating || '').replace('.', ','), cnt = parseInt(SITE.reviewsCount, 10);
+        if (/^[1-5](,\d)?$/.test(rate)) {
+          const nt = $('#avis-note'); const s = document.createElement('span'); s.className = 'stars'; s.textContent = st(parseFloat(rate.replace(',', '.'))); s.setAttribute('aria-hidden', 'true');
+          nt.append(s, rate + '/5 sur Google' + (cnt > 0 ? ' · ' + cnt + ' avis' : '')); nt.hidden = false;
+        }
+        sec.hidden = false;
+      }
     }
 
     // ---------- Statut ouvert / fermé (heure de Paris), avec la pause déjeuner ----------

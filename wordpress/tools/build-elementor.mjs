@@ -87,6 +87,7 @@ const HOME_NAMES = {
   bigm: ['mc_accueil_texte_geant', 'Accueil : texte géant défilant'], 'en-panne': ['mc_accueil_en_panne', 'Accueil : en panne ? (4 étapes)'],
   depannage: ['mc_accueil_depannage', 'Accueil : dépannage (carte et zone)'], chiffres: ['mc_accueil_chiffres', 'Accueil : chiffres'],
   avis: ['mc_accueil_avis', 'Accueil : avis et paiement'], faq: ['mc_accueil_faq', 'Accueil : questions fréquentes'],
+  'avis-clients': ['mc_accueil_avis_clients', 'Accueil : avis clients et bouton « Laisser un avis »'],
   photos: ['mc_accueil_photos', "Accueil : photos de l'atelier"], contact: ['mc_accueil_contact', 'Accueil : contact, horaires et plan'],
 };
 

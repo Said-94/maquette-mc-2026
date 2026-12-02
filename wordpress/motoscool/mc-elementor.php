@@ -11,7 +11,7 @@
 if (!defined('ABSPATH')) exit;
 
 define('MC_DATA', __DIR__ . '/mc');
-define('MC_PAGES_VER', '2'); // 2 : version optimisée (vitesse, référencement, vidéos) — remplace nos pages de la version 1
+define('MC_PAGES_VER', '3'); // 3 : confidentialité « cookies Google avec accord » (02/12) ; 2 : vitesse, référencement, vidéos
 
 /* ---------- Données générées (wordpress/tools/build-elementor.mjs) ---------- */
 function mc_data($name) {
@@ -81,7 +81,7 @@ function mc_fix_scripts($html) {
     if ($avis !== null && $avis !== false) $html = preg_replace_callback("/googleReviewsUrl: '[^']*',/", function () use ($avis) { return 'googleReviewsUrl: ' . wp_json_encode(esc_url_raw($avis)) . ','; }, $html, 1);
     $tk = get_option('mc_tiktok', null);
     if ($tk !== null && $tk !== false) $html = str_replace("url: 'https://www.tiktok.com/@motos.cool'", 'url: ' . wp_json_encode(esc_url_raw($tk)), $html);
-    return $html;
+    return function_exists('mc_avis_scripts') ? mc_avis_scripts($html) : $html; // avis clients (bas de l'accueil)
 }
 
 /* ---------- Contenu des blocs ---------- */

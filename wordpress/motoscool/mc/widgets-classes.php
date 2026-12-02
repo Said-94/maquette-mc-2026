@@ -14,6 +14,7 @@ class MC_W_mc_accueil_chiffres extends MC_Widget { public $mc = 'mc_accueil_chif
 class MC_W_mc_accueil_avis extends MC_Widget { public $mc = 'mc_accueil_avis'; }
 class MC_W_mc_accueil_faq extends MC_Widget { public $mc = 'mc_accueil_faq'; }
 class MC_W_mc_accueil_photos extends MC_Widget { public $mc = 'mc_accueil_photos'; }
+class MC_W_mc_accueil_avis_clients extends MC_Widget { public $mc = 'mc_accueil_avis_clients'; }
 class MC_W_mc_accueil_contact extends MC_Widget { public $mc = 'mc_accueil_contact'; }
 class MC_W_mc_entete_pages extends MC_Widget { public $mc = 'mc_entete_pages'; }
 class MC_W_mc_pied_pages extends MC_Widget { public $mc = 'mc_pied_pages'; }

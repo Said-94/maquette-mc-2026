@@ -183,6 +183,7 @@ function mc_settings_page() { ?>
 <tr><th>Mobile du dépanneur (SMS « Envoyer ma position »)</th><td><input type="text" class="regular-text" name="mc_sms" value="<?php echo esc_attr(get_option('mc_sms', '06 33 66 04 10')); ?>" placeholder="06 33 66 04 10"><p class="description">Un mobile (06 ou 07). Vide : bouton SMS masqué.</p></td></tr>
 <tr><th>Lien des avis Google</th><td><input type="url" class="regular-text" name="mc_avis_url" value="<?php echo esc_attr(get_option('mc_avis_url', 'https://share.google/6iqXkrDpoP4qPNWKc')); ?>"><p class="description">Vide : bouton « avis Google » masqué.</p></td></tr>
 <tr><th>Lien TikTok</th><td><input type="url" class="regular-text" name="mc_tiktok" value="<?php echo esc_attr(get_option('mc_tiktok', 'https://www.tiktok.com/@motos.cool')); ?>"></td></tr>
+<?php if (function_exists('mc_ads_settings_rows')) mc_ads_settings_rows(); ?>
 </table><?php submit_button(); ?></form>
 <form method="post"><?php wp_nonce_field('mc_test'); ?><input type="hidden" name="mc_test" value="1"><?php submit_button("Envoyer un email de test à l'accueil", 'secondary'); ?></form>
 <?php if (!empty($_POST['mc_test']) && check_admin_referer('mc_test')) {
@@ -279,9 +280,11 @@ function mc_send_page($f) {
         $new = str_replace(' https://*.workers.dev', '', $new);
         // Page ouverte en http:// : sans cette règle, l'envoi au service de rendez-vous partirait en https (autre origine) et échouerait
         if (!is_ssl()) $new = preg_replace('/\s*upgrade-insecure-requests;?/', '', $new);
+        if (function_exists('mc_ads_csp')) $new = mc_ads_csp($new); // Google (seulement si la publicité est réglée)
         $html = str_replace($csp[0], '<meta http-equiv="Content-Security-Policy" content="' . $new . '"', $html);
     }
     if (function_exists('mc_asset_versions')) $html = mc_asset_versions($html);
+    if (function_exists('mc_ads_tag') && ($t = mc_ads_tag()) !== '') $html = preg_replace('#</body>#i', $t . '</body>', $html, 1); // bandeau cookies
     status_header(200);
     header('Content-Type: text/html; charset=utf-8');
     if (function_exists('mc_sec_headers')) mc_sec_headers(true);
@@ -573,3 +576,4 @@ require_once __DIR__ . '/mc-elementor.php';
 require_once __DIR__ . '/mc-videos.php';
 require_once __DIR__ . '/mc-optim.php';
 require_once __DIR__ . '/mc-securite.php';
+require_once __DIR__ . '/mc-ads.php';
