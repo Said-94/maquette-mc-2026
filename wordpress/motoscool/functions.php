@@ -295,6 +295,41 @@ function mc_send_page($f) {
     echo $html; exit;
 }
 
+// Redirection : garde les codes de suivi des pubs (gclid…, utm_…), sinon Google Ads ne compte plus la visite
+function mc_suivi($url) {
+    $q = [];
+    foreach ($_GET as $n => $v) if (is_string($v) && preg_match('/^(gclid|gbraid|wbraid|gad_source|gad_campaignid|fbclid|msclkid|utm_[a-z]+)$/', (string) $n)) $q[$n] = $v;
+    if (!$q) return $url;
+    $h = ''; if (($i = strpos($url, '#')) !== false) { $h = substr($url, $i); $url = substr($url, 0, $i); }
+    return add_query_arg(array_map('rawurlencode', $q), $url) . $h;
+}
+
+// Pages de l'ancien site du garage (avant Moto's Cool) → page équivalente, en 301 (déménagement définitif, pour Google)
+function mc_anciennes_pages() {
+    return [
+        'entretien-revision-scooter-moto' => '/services/entretien.html', 'entretien-forfait-complet' => '/services/entretien.html',
+        'entretien-forfait-intermediaire' => '/services/entretien.html', 'reparation-scooter-moto' => '/services/reparation.html',
+        'reparations' => '/services/reparation.html', 'depannages' => '/services/depannage.html',
+        'services/brake-repair' => '/services/freinage-pneus.html', 'contact' => '/#contact', 'about' => '/',
+        'politique-de-confidentialite' => '/confidentialite.html', 'politique-de-confidentialite-2' => '/confidentialite.html',
+        'mentions-legales' => '/mentions-legales.html', 'cgv' => '/mentions-legales.html', 'annonces' => '/',
+    ];
+}
+function mc_ancienne_cible($p, $get) {
+    if (in_array($p, ['/', '/index.php'], true) && isset($get['ql_services']) && is_string($get['ql_services'])) return '/services/freinage-pneus.html'; // ancien lien « ?ql_services=brake-repair »
+    $k = strtolower(trim($p, '/'));
+    if ($k === '') return '';
+    $m = mc_anciennes_pages();
+    if (isset($m[$k])) return $m[$k];
+    if (strpos($k, 'annonce/') === 0) return '/'; // anciennes annonces de motos
+    return '';
+}
+add_action('parse_request', function () {
+    if (is_admin() || isset($_GET['rest_route'])) return;
+    $c = mc_ancienne_cible(mc_path(), $_GET);
+    if ($c !== '') { wp_safe_redirect(mc_suivi(home_url($c)), 301); exit; }
+}, -10);
+
 // Prioritaire sur WordPress : les adresses du site Moto's Cool sont servies avant toute page WordPress
 add_action('parse_request', function () {
     if (is_admin() || isset($_GET['rest_route'])) return; // API WordPress (éditeur, extensions) : non touchée
@@ -314,6 +349,7 @@ add_action('parse_request', function () {
     }
     if (strpos($p, '/mc-rdv') === 0) { mc_api(substr($p, 7)); exit; }
     $f = mc_file($p);
+    if (!$f && substr($p, -6) === '.html/' && mc_file(rtrim($p, '/'))) { wp_safe_redirect(mc_suivi(home_url(rtrim($p, '/'))), 301); exit; } // /zones/villejuif.html/ (ancien plan du site)
     if (!$f && substr($p, -1) === '/') $f = mc_file($p . 'index.html');
     if (!$f && !preg_match('/\.[a-z0-9]+$/i', $p)) {
         $f = mc_file(rtrim($p, '/') . '.html'); // /services/depannage → .html
@@ -341,12 +377,12 @@ add_action('template_redirect', function () {
     if (is_404()) {
         wp_redirect_admin_locations(); // /admin, /login, /dashboard → administration, comme WordPress
         if (preg_match('/\.[a-z0-9]{2,5}$/i', mc_path())) { mc_raw(); status_header(404); nocache_headers(); header('Content-Type: text/plain; charset=utf-8'); echo 'Introuvable'; exit; } // fichier absent : vraie erreur 404
-        wp_safe_redirect(home_url('/'), 302); exit;
+        wp_safe_redirect(mc_suivi(home_url('/')), 302); exit;
     }
     // Anciennes pages WordPress (/contact/, articles, catégories…) : redirigées vers l'accueil,
     // dont les liens relatifs (assets/…) ne fonctionnent qu'à la racine du site
-    if (!in_array(mc_path(), ['/', '/index.php'], true)) { wp_safe_redirect(home_url('/'), 301); exit; }
-    if (function_exists('mc_mode') && mc_mode()) { wp_safe_redirect(home_url('/'), 302); exit; } // recherche, ?p=… : retour à l'accueil (modifiable)
+    if (!in_array(mc_path(), ['/', '/index.php'], true)) { wp_safe_redirect(mc_suivi(home_url('/')), 301); exit; }
+    if (function_exists('mc_mode') && mc_mode()) { wp_safe_redirect(mc_suivi(home_url('/')), 302); exit; } // recherche, ?p=… : retour à l'accueil (modifiable)
     mc_send_page(MC_DIR . '/index.html');
 }, 99);
 

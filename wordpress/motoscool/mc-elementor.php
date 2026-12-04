@@ -194,7 +194,8 @@ add_action('parse_request', function ($wp) {
     foreach (['elementor_library', 'p', 'page_id', 'post_type', 'attachment_id', 's', 'feed', 'cat', 'tag', 'author', 'm', 'name', 'pagename', 'rest_route', 'sitemap'] as $q) if (isset($_GET[$q])) return;
     $p = mc_path();
     $k = mc_key_for_path($p);
-    if ($k === '') { $k2 = mc_key_for_path(rtrim($p, '/') . '.html'); if ($k2 !== '' && $p !== '/') { wp_safe_redirect(home_url(mc_url_of_key($k2)) . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']), 301); exit; } return; }
+    // /zones/villejuif.html/ (ancien plan du site) ou /zones/villejuif → adresse exacte
+    if ($k === '') { $k2 = mc_key_for_path(rtrim($p, '/')); if ($k2 === '') $k2 = mc_key_for_path(rtrim($p, '/') . '.html'); if ($k2 !== '' && $p !== '/') { wp_safe_redirect(home_url(mc_url_of_key($k2)) . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']), 301); exit; } return; }
     $ids = mc_ids();
     if (empty($ids[$k]) || get_post_status($ids[$k]) !== 'publish') return;
     if ($p !== mc_url_of_key($k)) { wp_safe_redirect(home_url(mc_url_of_key($k)) . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']), 301); exit; }
@@ -203,6 +204,24 @@ add_action('parse_request', function ($wp) {
     $wp->matched_rule = '';
     $GLOBALS['mc_routed'] = true;
 }, -1);
+// Plan du site Rank Math : adresses exactes de nos pages (le « / » final renvoyait vers l'accueil),
+// sans les anciennes pages ni les articles (redirigés vers l'accueil : Google les signalerait « page avec redirection »)
+add_filter('rank_math/sitemap/entry', function ($url, $type, $obj) {
+    if (!mc_mode()) return $url;
+    $k = ($type === 'post' && is_object($obj) && isset($obj->ID)) ? mc_key_of($obj->ID) : '';
+    if ($k === '') return false;
+    $url['loc'] = home_url(mc_url_of_key($k));
+    return $url;
+}, 10, 3);
+// Plans « articles », « catégories »… : retirés (vides, sinon Google signale un plan introuvable)
+add_filter('rank_math/sitemap/exclude_post_type', function ($ex, $type) { return (mc_mode() && $type !== 'page') ? true : $ex; }, 10, 2);
+add_filter('rank_math/sitemap/exclude_taxonomy', function ($ex) { return mc_mode() ? true : $ex; });
+// Une fois après l'installation : vide le plan gardé en cache par Rank Math (l'ancien listait les « .html/ »)
+add_action('init', function () {
+    if (!mc_mode() || get_option('mc_plan_ver') === '1' || !class_exists('\RankMath\Sitemap\Cache')) return;
+    if (method_exists('\RankMath\Sitemap\Cache', 'invalidate_storage')) \RankMath\Sitemap\Cache::invalidate_storage();
+    update_option('mc_plan_ver', '1', true);
+}, 99);
 add_filter('page_link', function ($link, $id) {
     if (!mc_mode()) return $link;
     $k = mc_key_of($id);
