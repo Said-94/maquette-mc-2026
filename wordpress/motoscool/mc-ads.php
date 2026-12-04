@@ -7,10 +7,11 @@
 if (!defined('ABSPATH')) exit;
 
 define('MC_ADS_AW_DEFAUT', 'AW-812904783'); // compte Google Ads du garage
+define('MC_ADS_GA_DEFAUT', 'G-ZXN02SS6K4'); // flux GA4 www.motoscool.fr
 
 function mc_ads_cfg() {
     $aw = strtoupper(trim((string) get_option('mc_ads_aw', MC_ADS_AW_DEFAUT)));
-    $ga = strtoupper(trim((string) get_option('mc_ads_ga', '')));
+    $ga = strtoupper(trim((string) get_option('mc_ads_ga', MC_ADS_GA_DEFAUT)));
     $c = [
         'aw' => preg_match('/^AW-\d{6,14}$/', $aw) ? $aw : '',
         'ga' => preg_match('/^G-[A-Z0-9]{4,16}$/', $ga) ? $ga : '',
@@ -117,7 +118,7 @@ function mc_ads_settings_rows() {
     echo '<tr><th>Avis à afficher</th><td><textarea name="mc_avis_liste" rows="7" class="large-text" placeholder="Karim B. | 5 | Moto réparée le jour même, accueil top. | il y a 2 semaines">' . esc_textarea((string) get_option('mc_avis_liste', '')) . '</textarea><p class="description">Une ligne par avis : <b>Prénom N. | note sur 5 | texte de l\'avis | date (facultatif)</b>. 12 avis au plus. Vide : seul le bouton est affiché.</p></td></tr>';
     echo '<tr><th colspan="2"><h2 style="margin:10px 0 0">Publicité Google (bandeau cookies)</h2><p class="description" style="font-weight:400">Avec au moins un identifiant, le site affiche le bandeau cookies et, <b>seulement si le visiteur accepte</b>, mesure : clic sur le téléphone, clic WhatsApp, demande de rendez-vous envoyée. Tout vider : plus de bandeau, rien n\'est envoyé à Google.</p></th></tr>';
     $f('mc_ads_aw', 'Identifiant Google Ads', get_option('mc_ads_aw', MC_ADS_AW_DEFAUT), 'AW-123456789', 'Google Ads → Outils → Balise Google. Format AW-…');
-    $f('mc_ads_ga', 'Identifiant Google Analytics', get_option('mc_ads_ga', ''), 'G-XXXXXXXXXX', 'Google Analytics → Administration → Flux de données → motoscool.fr → « ID de mesure ». Nécessaire pour les conversions Google Ads créées « depuis Google Analytics » (ads_conversion_contact, ads_conversion_book_appointment).');
+    $f('mc_ads_ga', 'Identifiant Google Analytics', get_option('mc_ads_ga', MC_ADS_GA_DEFAUT), 'G-XXXXXXXXXX', 'Google Analytics → Administration → Flux de données → motoscool.fr → « ID de mesure ». Nécessaire pour les conversions Google Ads créées « depuis Google Analytics » (ads_conversion_contact, ads_conversion_book_appointment).');
     $f('mc_ads_lc', 'Libellé conversion « contact » (facultatif)', get_option('mc_ads_lc', ''), 'AbCdEf123', 'Seulement pour une conversion Google Ads créée « avec le code » : coller la ligne send_to ou la partie après « / ».');
     $f('mc_ads_lw', 'Libellé conversion « WhatsApp » (facultatif)', get_option('mc_ads_lw', ''), '', 'Vide : un clic WhatsApp compte comme « contact ».');
     $f('mc_ads_lr', 'Libellé conversion « rendez-vous » (facultatif)', get_option('mc_ads_lr', ''), '', 'Seulement pour une conversion Google Ads créée « avec le code ».');
