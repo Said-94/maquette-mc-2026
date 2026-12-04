@@ -8,7 +8,7 @@
   <!-- Démo : empêche Google d'indexer cette version. À RETIRER pour la mise en ligne finale sur motoscool.fr -->
   <meta name="robots" content="noindex, nofollow">
   <!-- Sécurité : seules les sources listées peuvent charger des scripts, styles, images ou être contactées -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self'; media-src 'self'; manifest-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; script-src 'sha256-c6iUx64DX/wCFAYr+4/XQn7y8yZiqtv+SdOvM0RE7E0=' 'sha256-HeKj54reT7/SaOV1FA0ztAmMBdA4gBYpfzMeyFd+l+8=' 'sha256-BMlp6q4EjvbjTTvsRkNUyLwIcyeQFRGfSvhyLbDkCyo=' 'sha256-AsG+kLcDKI77HeoDMwsJkMp4tETSI+KuURZuNtHWZS4=' 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' blob: data: https://data.geopf.fr https://api-adresse.data.gouv.fr https://*.workers.dev; worker-src 'self' blob:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; font-src 'self'; media-src 'self'; manifest-src 'self'; frame-src 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests; script-src 'sha256-c6iUx64DX/wCFAYr+4/XQn7y8yZiqtv+SdOvM0RE7E0=' 'sha256-HeKj54reT7/SaOV1FA0ztAmMBdA4gBYpfzMeyFd+l+8=' 'sha256-BMlp6q4EjvbjTTvsRkNUyLwIcyeQFRGfSvhyLbDkCyo=' 'sha256-iAOXMfxHvfcoVUIx40DSTh6K2PEz/Ug6dAy/QJ8f60o=' 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://data.geopf.fr https://*.tile.openstreetmap.org https://tile.openstreetmap.org; connect-src 'self' blob: data: https://data.geopf.fr https://api-adresse.data.gouv.fr https://*.workers.dev; worker-src 'self' blob:">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <script>/* Anti-clickjacking (GitHub Pages ne permet pas l'en-tête frame-ancestors) */ if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = window.location.href; } catch (e) {} }</script>
   <link rel="canonical" href="https://motoscool.fr/">
@@ -1836,7 +1836,7 @@
       idle(() => {
         hv.poster = tall ? '../assets/video/hero-portrait.webp' : '../assets/video/hero-poster.webp';
         hv.hidden = false;
-        if (staticOnly) return;
+        if (staticOnly || lightMode) return; // téléphone : image fixe, pas de film
         const name = tall ? 'hero-portrait' : 'hero-1080';
         av1Ok(tall ? 720 : 1920, tall ? 1280 : 1080).then(ok => {
           hv.src = `../assets/video/${name}${ok ? '.av1' : ''}.mp4`;
@@ -1973,9 +1973,11 @@
         photos.forEach((p, i) => {
           const li = document.createElement('li'), b = document.createElement('button'), im = document.createElement('img');
           b.type = 'button'; b.className = 'ph'; b.setAttribute('aria-label', 'Agrandir : ' + (p.alt || 'photo ' + (i + 1)));
-          im.src = p.src; im.alt = p.alt || ''; im.loading = 'lazy'; im.decoding = 'async';
+          // « lazy » et la version légère AVANT src : sinon le navigateur télécharge tout de suite la grande photo
+          im.loading = 'lazy'; im.decoding = 'async'; im.alt = p.alt || '';
           const sm = /assets\/photos\/[\w-]+\.webp/.test(p.src) && !/-480\.webp/.test(p.src) ? p.src.replace(/\.webp(\?|$)/, '-480.webp$1') : ''; // version légère pour les petits écrans
-          if (sm) { im.srcset = sm + ' 480w, ' + p.src + ' 1000w'; im.sizes = '(max-width: 760px) 34vw, 400px'; }
+          if (sm) { im.sizes = '(max-width: 760px) 34vw, 400px'; im.srcset = sm + ' 480w, ' + p.src + ' 1000w'; }
+          im.src = p.src;
           b.append(im); b.addEventListener('click', () => { show(i); dlg.showModal(); if (lenis) lenis.stop(); }); li.append(b); list.append(li);
         });
         $('#lb-prev').addEventListener('click', () => show(cur - 1));
@@ -2695,7 +2697,9 @@
     // ---------- Vidéos (film 4K, scènes 3D, dépanneuse en fond) : chargées et lues seulement à l'écran ----------
     // Film de l'accueil : vertical sur écran en hauteur, léger sur mobile, 4K sur grand écran net, 1080p sinon
     const heroFilmEl = $('#hero-film');
-    if (heroFilmEl) {
+    // Téléphone : image fixe seulement (le film pèse près de 1 Mo), le film reste sur ordinateur
+    if (heroFilmEl && lightMode) heroFilmEl.removeAttribute('data-autoplay');
+    else if (heroFilmEl) {
       const tall = innerHeight > innerWidth, big = innerWidth * devicePixelRatio > 2600 && !midEnd && mem >= 8;
       const base = '../assets/video/' + (tall ? 'hero-portrait' : lightMode ? 'hero-mobile' : big ? 'hero-4k' : 'hero-1080');
       heroFilmEl.dataset.src = base + '.mp4';
